@@ -100,6 +100,46 @@ textarea { font: inherit; font-size: 16px; resize: vertical; }
 .anotacoes { white-space: pre-wrap; background: var(--creme); padding: 10px 12px; border-radius: 8px; margin: 10px 0 0; }
 .em-breve-bloco { margin-top: 14px; border: 1px dashed var(--ouro); box-shadow: none; }
 .rodape-registro { margin-top: 16px; }
+
+/* Ouro do dia */
+.inicio-quadros { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.ouro { background: linear-gradient(135deg, #fffaf0, var(--branco)); border: 1px solid #ead9b8; }
+.ouro-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ouro-valor { display: block; font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; color: var(--ouro-escuro); line-height: 1.1; }
+.acoes-linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.aviso-atencao { color: #7a5b00; background: #fff3cd; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; margin: 10px 0 0; }
+
+/* Peças */
+.grade-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.linha-custo { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; background: var(--creme); }
+.linha-custo-topo { display: flex; justify-content: space-between; align-items: baseline; }
+.total-linha { font-weight: 600; color: var(--azul); }
+.custo-total { margin: 4px 0 0; font-size: 1.05rem; text-align: right; }
+.quadro-preco { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.quadro-preco > div { display: flex; flex-direction: column; gap: 2px; background: var(--creme); border-radius: 10px; padding: 10px 12px; }
+.quadro-preco strong { font-size: 1.25rem; color: var(--azul); }
+.quadro-preco.vertical { grid-template-columns: 1fr; }
+.linha-custo-ver { display: flex; justify-content: space-between; gap: 12px; }
+.grade-pecas { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 14px; }
+.cartao-peca { display: flex; flex-direction: column; background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; text-decoration: none; color: inherit; border: 1px solid transparent; }
+.cartao-peca:hover { border-color: var(--ouro); }
+.cartao-peca-foto { aspect-ratio: 1; background: var(--areia); display: grid; place-items: center; color: var(--ouro); font-size: 2rem; }
+.cartao-peca-foto img { width: 100%; height: 100%; object-fit: cover; }
+.cartao-peca-texto { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
+.preco-lista { color: var(--azul); font-weight: 600; margin-top: 4px; }
+
+/* Galeria e foto ampliada */
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
+.galeria-item { position: relative; }
+.galeria-botao { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--areia); cursor: zoom-in; }
+.galeria-botao img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.galeria-remover { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(20, 38, 58, 0.8); color: #fff; font-size: 1.1rem; cursor: pointer; }
+.lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(10, 16, 24, 0.94); display: grid; place-items: center; padding: 16px; }
+.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; touch-action: pinch-zoom; }
+.lightbox-fechar { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.15); color: #fff; font-size: 1.8rem; cursor: pointer; }
+.lightbox-seta { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 64px; border: 0; background: rgba(255,255,255,0.12); color: #fff; font-size: 2rem; cursor: pointer; border-radius: 10px; }
+.lightbox-seta.esq { left: 8px; } .lightbox-seta.dir { right: 8px; }
+.lightbox-contador { position: absolute; bottom: 16px; color: #fff; font-size: 0.9rem; }
 .pagina-estreita .cartao { margin-top: 16px; }
 
 /* App com login */

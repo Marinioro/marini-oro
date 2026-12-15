@@ -5,6 +5,7 @@ import { ambiente } from '../lib/supabase'
 const itens = [
   { para: '/', rotulo: 'Início', icone: '◇' },
   { para: '/clientes', rotulo: 'Clientes', icone: '♡' },
+  { para: '/pecas', rotulo: 'Peças', icone: '◈' },
   { para: '/historico', rotulo: 'Histórico', icone: '☰' },
   { para: '/trocar-senha', rotulo: 'Trocar senha', icone: '⚿' },
 ]

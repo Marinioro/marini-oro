@@ -37,7 +37,7 @@ async function criarUsuaria(email, nome) {
 const membro = await criarUsuaria(`verif.membro.${Date.now()}@marinioro.test`, 'Verificação (membro)')
 const estranha = await criarUsuaria(`verif.estranha.${Date.now()}@marinioro.test`, null)
 
-let clienteTeste
+let clienteTeste, pecaTeste, fotoTeste, cotacaoTeste
 let anon, e
 try {
   // 1. Sem login
@@ -106,9 +106,65 @@ try {
   ok(!!e4.error, 'logada sem perfil: não cadastra cliente')
   const e5 = await e.rpc('proximas_datas', { dias: 365 })
   ok(!e5.error && (e5.data ?? []).length === 0, 'logada sem perfil: não vê próximas datas')
+
+  // 5. Peças, custos, fotos e ouro (parte 3)
+  const pc = await m.from('pecas').insert({ nome: 'Peça de Teste (verificação)', tipo: 'anel', markup: 2 }).select('id').single()
+  ok(!pc.error && !!pc.data, 'membro cadastra peça')
+  pecaTeste = pc.data?.id
+  const cu = await m.from('pecas_custos').insert([
+    { peca_id: pecaTeste, categoria: 'ouro', gramas: 3, preco_grama: 500, quantidade: 1 },
+    { peca_id: pecaTeste, categoria: 'pedra', descricao: 'brilhante', quantidade: 2, valor_unitario: 600 },
+    { peca_id: pecaTeste, categoria: 'mao_de_obra', valor_unitario: 550, quantidade: 1 },
+  ]).select('total')
+  if (cu.error) console.log('   erro:', cu.error.message)
+  ok(!cu.error && cu.data?.map((x) => Number(x.total)).join(',') === '1500,1200,550', 'custo de cada linha calculado certo (3 g × 500; 2 × 600; 550)')
+  const rs = await m.from('pecas_resumo').select('custo_total').eq('id', pecaTeste).single()
+  ok(Number(rs.data?.custo_total) === 3250, 'custo total da peça = 3.250')
+  const xp = await m.from('pecas').delete().eq('id', pecaTeste).select()
+  ok(!!xp.error || (xp.data ?? []).length === 0, 'peça NÃO pode ser apagada pelo programa')
+
+  // Foto: um JPEG mínimo válido
+  const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64')
+  fotoTeste = `pecas/${pecaTeste}/verificacao.jpg`
+  const up = await m.storage.from('fotos').upload(fotoTeste, jpeg, { contentType: 'image/jpeg' })
+  ok(!up.error, 'membro envia foto')
+  const lk = await m.storage.from('fotos').createSignedUrl(fotoTeste, 60)
+  const baixou = lk.data?.signedUrl ? (await fetch(lk.data.signedUrl)).ok : false
+  ok(baixou, 'membro vê a foto (link temporário)')
+  const publico = await fetch(`${pub.VITE_SUPABASE_URL}/storage/v1/object/public/fotos/${fotoTeste}`)
+  ok(!publico.ok, 'foto NÃO abre por endereço público direto')
+  const rmf = await m.storage.from('fotos').remove([fotoTeste])
+  const aindaExiste = (await admin.storage.from('fotos').list(`pecas/${pecaTeste}`)).data?.some((f) => f.name === 'verificacao.jpg')
+  ok(!!rmf.error || aindaExiste, 'membro NÃO apaga arquivo de foto pelo programa')
+  const esp = await m.rpc('espaco_fotos')
+  ok(!esp.error && Number(esp.data) > 0, 'espaço usado pelas fotos aparece')
+
+  const cot = await m.from('cotacoes_ouro').insert({ dia: '2000-01-01', grama_18k: 500, fonte: 'verificação', manual: true }).select('id').single()
+  ok(!cot.error, 'membro registra ouro do dia')
+  cotacaoTeste = cot.data?.id
+  const cot2 = await m.from('cotacoes_ouro').insert({ dia: '2000-01-01', grama_18k: 501, fonte: 'verificação', manual: true })
+  ok(!!cot2.error, 'não grava duas cotações no mesmo dia')
+  const cot3 = await m.from('cotacoes_ouro').insert({ dia: '2000-01-02', grama_18k: 5, fonte: 'verificação', manual: true })
+  ok(!!cot3.error, 'recusa ouro com valor absurdo')
+
+  for (const t of ['pecas', 'pecas_custos', 'pecas_fotos', 'pecas_resumo', 'cotacoes_ouro']) {
+    const r1 = await anon.from(t).select('*')
+    const r2 = await e.from(t).select('*')
+    ok((r1.error || (r1.data ?? []).length === 0) && (r2.error || (r2.data ?? []).length === 0), `sem login e sem perfil: não vê ${t}`)
+  }
+  const upA = await anon.storage.from('fotos').upload(`pecas/x/intrusa.jpg`, jpeg, { contentType: 'image/jpeg' })
+  const upE = await e.storage.from('fotos').upload(`pecas/x/intrusa.jpg`, jpeg, { contentType: 'image/jpeg' })
+  ok(!!upA.error && !!upE.error, 'sem login e sem perfil: não envia foto')
+  const lkE = await e.storage.from('fotos').createSignedUrl(fotoTeste, 60)
+  ok(!!lkE.error || !lkE.data?.signedUrl, 'logada sem perfil: não consegue link da foto')
+  const pcE = await e.from('pecas').insert({ nome: 'intrusa' })
+  ok(!!pcE.error, 'logada sem perfil: não cadastra peça')
 } finally {
   // Limpa os dados temporários criados só para esta verificação.
   if (clienteTeste) await admin.from('clientes').delete().eq('id', clienteTeste)
+  if (fotoTeste) await admin.storage.from('fotos').remove([fotoTeste])
+  if (pecaTeste) await admin.from('pecas').delete().eq('id', pecaTeste)
+  if (cotacaoTeste) await admin.from('cotacoes_ouro').delete().eq('id', cotacaoTeste)
   // Limpa as usuárias temporárias criadas só para esta verificação.
   await admin.auth.admin.deleteUser(membro.id)
   await admin.auth.admin.deleteUser(estranha.id)

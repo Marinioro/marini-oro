@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import ProximasDatas from '../components/ProximasDatas'
+import OuroDoDia from '../components/OuroDoDia'
 
 const partes = [
   { titulo: 'Clientes', texto: 'Cadastro, preferências e datas especiais com aviso.', para: '/clientes' },
-  { titulo: 'Peças e custos', texto: 'Ouro, pedras, mão de obra e preço sugerido.' },
+  { titulo: 'Peças e custos', texto: 'Ouro, pedras, mão de obra e preço sugerido.', para: '/pecas' },
   { titulo: 'Estoque', texto: 'Onde está cada peça.' },
   { titulo: 'Vendas e encomendas', texto: 'Do pedido à entrega, sempre ligada à cliente.' },
   { titulo: 'Parcelas', texto: 'Quem paga, quando, e comprovantes.' },
@@ -19,7 +20,8 @@ export default function Inicio() {
     <div>
       <h1 className="titulo-pagina">{primeiroNome ? `Olá, ${primeiroNome}` : 'Olá'}</h1>
       <p className="texto-suave">Bem-vinda ao programa da Marini Oro.</p>
-      <div style={{ marginTop: 16 }}>
+      <div className="inicio-quadros">
+        <OuroDoDia />
         <ProximasDatas />
       </div>
       <div className="grade-cartoes">

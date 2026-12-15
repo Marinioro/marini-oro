@@ -10,7 +10,10 @@ type Linha = {
 }
 
 const acoes: Record<string, string> = { INSERT: 'criou', UPDATE: 'alterou', DELETE: 'apagou' }
-const tabelas: Record<string, string> = { perfis: 'perfil', clientes: 'cliente', datas_especiais: 'data especial' }
+const tabelas: Record<string, string> = {
+  perfis: 'perfil', clientes: 'cliente', datas_especiais: 'data especial',
+  pecas: 'peça', pecas_custos: 'custo de peça', pecas_fotos: 'foto de peça', cotacoes_ouro: 'ouro do dia',
+}
 
 export default function Historico() {
   const [linhas, setLinhas] = useState<Linha[]>([])
