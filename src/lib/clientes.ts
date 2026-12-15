@@ -11,6 +11,26 @@ export type DataEspecial = {
   ano: number | null
 }
 
+export type Mao = 'direita' | 'esquerda'
+export type Dedo = 'polegar' | 'indicador' | 'medio' | 'anelar' | 'minimo'
+export type Aro = { mao: Mao | null; dedo: Dedo | null; aro: string }
+
+export const DEDOS: { valor: Dedo; rotulo: string }[] = [
+  { valor: 'anelar', rotulo: 'Anelar' },
+  { valor: 'medio', rotulo: 'Médio' },
+  { valor: 'indicador', rotulo: 'Indicador' },
+  { valor: 'minimo', rotulo: 'Mínimo' },
+  { valor: 'polegar', rotulo: 'Polegar' },
+]
+
+/** Ex.: "Anelar direito: aro 16". */
+export function textoAro(a: Aro) {
+  const dedo = DEDOS.find((d) => d.valor === a.dedo)?.rotulo
+  const mao = a.mao === 'direita' ? 'direito' : a.mao === 'esquerda' ? 'esquerdo' : ''
+  const onde = [dedo, mao].filter(Boolean).join(' ')
+  return `${onde ? onde + ': ' : ''}aro ${a.aro}`
+}
+
 export type Cliente = {
   id: string
   nome: string
@@ -22,7 +42,7 @@ export type Cliente = {
   indicada_por: string | null
   conjuge_nome: string | null
   metais: string[]
-  aro: string | null
+  aros: Aro[]
   pedras_favoritas: string | null
   anotacoes: string | null
   criado_em: string

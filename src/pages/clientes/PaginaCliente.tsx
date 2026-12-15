@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
-import { linkInstagram, linkWhatsapp, nomeDaData, textoDia, type Cliente, type DataEspecial } from '../../lib/clientes'
+import { linkInstagram, linkWhatsapp, nomeDaData, textoAro, textoDia, type Cliente, type DataEspecial } from '../../lib/clientes'
 
 export default function PaginaCliente() {
   const { id } = useParams()
@@ -47,7 +47,6 @@ export default function PaginaCliente() {
       <div className="acoes-contato">
         {wa && <a className="botao botao-pequeno" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
         {ig && <a className="botao botao-pequeno botao-claro" href={ig} target="_blank" rel="noopener noreferrer">Instagram</a>}
-        {c.email && <a className="botao botao-pequeno botao-claro" href={`mailto:${c.email}`}>E-mail</a>}
       </div>
 
       <div className="grade-cartoes">
@@ -56,7 +55,6 @@ export default function PaginaCliente() {
           <dl className="dados">
             <dt>WhatsApp</dt><dd>{c.whatsapp || '—'}</dd>
             <dt>Instagram</dt><dd>{c.instagram ? '@' + c.instagram.replace(/^@/, '') : '—'}</dd>
-            <dt>E-mail</dt><dd>{c.email || '—'}</dd>
             <dt>Cidade</dt><dd>{c.cidade || '—'}</dd>
           </dl>
         </section>
@@ -65,7 +63,8 @@ export default function PaginaCliente() {
           <h2>Preferências</h2>
           <dl className="dados">
             <dt>Ouro</dt><dd>{c.metais.length ? c.metais.join(', ') : '—'}</dd>
-            <dt>Aro</dt><dd>{c.aro || '—'}</dd>
+            <dt>Aros</dt>
+            <dd>{c.aros?.length ? c.aros.map((a, i) => <span key={i} className="bloco">{textoAro(a)}</span>) : '—'}</dd>
             <dt>Pedras</dt><dd>{c.pedras_favoritas || '—'}</dd>
           </dl>
           {c.anotacoes && <p className="anotacoes">{c.anotacoes}</p>}

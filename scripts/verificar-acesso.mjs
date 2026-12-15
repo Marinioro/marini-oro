@@ -82,7 +82,7 @@ try {
   ok(!d1.error, 'membro cadastra data especial')
   const p1 = await m.rpc('proximas_datas', { dias: 3 })
   ok(!p1.error && (p1.data ?? []).some((x) => x.cliente_id === clienteTeste), 'aviso de próximas datas mostra a cliente')
-  const u1 = await m.from('clientes').update({ aro: '14' }).eq('id', clienteTeste).select('atualizado_por').single()
+  const u1 = await m.from('clientes').update({ aros: [{ mao: 'direita', dedo: 'anelar', aro: '14' }] }).eq('id', clienteTeste).select('atualizado_por').single()
   ok(!u1.error && u1.data?.atualizado_por === membro.id, 'cliente guarda QUEM alterou')
   const h1 = await m.from('historico').select('quem, acao').eq('tabela', 'clientes').eq('registro_id', clienteTeste)
   ok((h1.data ?? []).some((x) => x.acao === 'UPDATE' && x.quem === membro.id), 'histórico registra alteração de cliente')

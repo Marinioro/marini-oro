@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
-import { MESES, METAIS, type Cliente, type DataEspecial, type TipoData } from '../../lib/clientes'
+import { DEDOS, MESES, METAIS, type Aro, type Cliente, type DataEspecial, type Dedo, type Mao, type TipoData } from '../../lib/clientes'
 
 type Campos = Omit<Cliente, 'id' | 'criado_em' | 'criado_por' | 'atualizado_em' | 'atualizado_por'>
 
 const vazio: Campos = {
   nome: '', whatsapp: '', instagram: '', email: '', cidade: '', como_chegou: '', indicada_por: null,
-  conjuge_nome: '', metais: [], aro: '', pedras_favoritas: '', anotacoes: '',
+  conjuge_nome: '', metais: [], aros: [], pedras_favoritas: '', anotacoes: '',
 }
 
 const TIPOS: { valor: TipoData; rotulo: string }[] = [
@@ -54,6 +54,10 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
   const alternaMetal = (m: string) => setC({ ...c, metais: c.metais.includes(m) ? c.metais.filter((x) => x !== m) : [...c.metais, m] })
   const mudaData = (i: number, campo: keyof DataEspecial, valor: string) =>
     setDatas(datas.map((d, k) => (k !== i ? d : { ...d, [campo]: ['dia', 'mes', 'ano'].includes(campo) ? (valor ? Number(valor) : null) : valor })))
+  const mudaAro = (i: number, campo: keyof Aro, valor: string) =>
+    setC({ ...c, aros: c.aros.map((a, k) => (k !== i ? a : { ...a, [campo]: valor || (campo === 'aro' ? '' : null) })) })
+  const novoAro = () => setC({ ...c, aros: [...c.aros, { mao: 'direita', dedo: 'anelar', aro: '' }] })
+  const tiraAro = (i: number) => setC({ ...c, aros: c.aros.filter((_, k) => k !== i) })
   const novaData = (tipo: TipoData) => setDatas([...datas, { tipo, descricao: '', dia: 1, mes: 1, ano: null }])
 
   async function salvar(e: FormEvent) {
@@ -69,6 +73,7 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
       Object.entries(c).map(([k, v]) => [k, typeof v === 'string' ? v.trim() || null : v]),
     ) as Campos
     limpo.nome = c.nome.trim()
+    limpo.aros = c.aros.filter((a) => a.aro.trim()).map((a) => ({ ...a, aro: a.aro.trim() }))
 
     const res = editando
       ? await supabase.from('clientes').update(limpo).eq('id', id!).select('id').single()
@@ -110,7 +115,6 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
         <div className="grade-2">
           <label>WhatsApp<input type="tel" inputMode="tel" placeholder="(21) 99999-9999" value={c.whatsapp ?? ''} onChange={muda('whatsapp')} /></label>
           <label>Instagram<input placeholder="@usuario" value={c.instagram ?? ''} onChange={muda('instagram')} autoCapitalize="off" /></label>
-          <label>E-mail<input type="email" inputMode="email" value={c.email ?? ''} onChange={muda('email')} /></label>
           <label>Cidade<input value={c.cidade ?? ''} onChange={muda('cidade')} /></label>
         </div>
       </fieldset>
@@ -125,10 +129,26 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
             </button>
           ))}
         </div>
-        <div className="grade-2">
-          <label>Tamanho do anel (aro)<input inputMode="decimal" value={c.aro ?? ''} onChange={muda('aro')} /></label>
-          <label>Pedras favoritas<input placeholder="ex.: esmeralda, brilhante" value={c.pedras_favoritas ?? ''} onChange={muda('pedras_favoritas')} /></label>
+        <span className="rotulo">Tamanho do anel (aro) em cada dedo</span>
+        {c.aros.map((a, i) => (
+          <div key={i} className="linha-aro">
+            <select value={a.dedo ?? ''} onChange={(e) => mudaAro(i, 'dedo', e.target.value as Dedo)} aria-label="Dedo">
+              <option value="">dedo?</option>
+              {DEDOS.map((d) => <option key={d.valor} value={d.valor}>{d.rotulo}</option>)}
+            </select>
+            <select value={a.mao ?? ''} onChange={(e) => mudaAro(i, 'mao', e.target.value as Mao)} aria-label="Mão">
+              <option value="">mão?</option>
+              <option value="direita">direito</option>
+              <option value="esquerda">esquerdo</option>
+            </select>
+            <input inputMode="decimal" placeholder="aro" value={a.aro} onChange={(e) => mudaAro(i, 'aro', e.target.value)} aria-label="Número do aro" />
+            <button type="button" className="botao-texto" onClick={() => tiraAro(i)} aria-label="Remover aro">Remover</button>
+          </div>
+        ))}
+        <div className="opcoes">
+          <button type="button" className="chip" onClick={novoAro}>+ Adicionar aro</button>
         </div>
+        <label>Pedras favoritas<input placeholder="ex.: esmeralda, brilhante" value={c.pedras_favoritas ?? ''} onChange={muda('pedras_favoritas')} /></label>
         <label>Anotações<textarea rows={3} placeholder="ex.: não usa brinco grande, prefere peças delicadas" value={c.anotacoes ?? ''} onChange={muda('anotacoes')} /></label>
       </fieldset>
 
