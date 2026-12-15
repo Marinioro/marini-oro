@@ -3,8 +3,8 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
 import TelaAcesso from '../components/TelaAcesso'
 
-export default function NovaSenha() {
-  const { fimRecuperacao } = useAuth()
+/** Formulário de senha nova, usado no link de "esqueci a senha" e em "Trocar senha". */
+export function FormularioSenha({ aoSalvar, textoBotao = 'Salvar senha' }: { aoSalvar: () => void; textoBotao?: string }) {
   const [senha, setSenha] = useState('')
   const [confirma, setConfirma] = useState('')
   const [erro, setErro] = useState('')
@@ -20,28 +20,44 @@ export default function NovaSenha() {
     setEnviando(true)
     const { error } = await supabase.auth.updateUser({ password: senha })
     setEnviando(false)
-    if (error) return setErro('Não foi possível salvar. Peça um link novo e tente de novo.')
-    window.history.replaceState(null, '', import.meta.env.BASE_URL)
-    fimRecuperacao()
+    if (error) {
+      if (/different from the old/i.test(error.message)) return setErro('A senha nova precisa ser diferente da atual.')
+      return setErro('Não foi possível salvar. Tente de novo ou peça um link novo.')
+    }
+    setSenha('')
+    setConfirma('')
+    aoSalvar()
   }
 
   return (
+    <form onSubmit={salvar} className="formulario">
+      <p className="texto-suave">Mínimo de 10 caracteres, com letras maiúsculas, minúsculas e números.</p>
+      <label>
+        Senha nova
+        <input type="password" autoComplete="new-password" required
+          value={senha} onChange={(e) => setSenha(e.target.value)} />
+      </label>
+      <label>
+        Repita a senha
+        <input type="password" autoComplete="new-password" required
+          value={confirma} onChange={(e) => setConfirma(e.target.value)} />
+      </label>
+      {erro && <p className="aviso-erro" role="alert">{erro}</p>}
+      <button className="botao" disabled={enviando}>{enviando ? 'Salvando…' : textoBotao}</button>
+    </form>
+  )
+}
+
+export default function NovaSenha() {
+  const { fimRecuperacao } = useAuth()
+  return (
     <TelaAcesso titulo="Criar senha nova">
-      <form onSubmit={salvar} className="formulario">
-        <p className="texto-suave">Mínimo de 10 caracteres, com letras maiúsculas, minúsculas e números.</p>
-        <label>
-          Senha nova
-          <input type="password" autoComplete="new-password" required
-            value={senha} onChange={(e) => setSenha(e.target.value)} />
-        </label>
-        <label>
-          Repita a senha
-          <input type="password" autoComplete="new-password" required
-            value={confirma} onChange={(e) => setConfirma(e.target.value)} />
-        </label>
-        {erro && <p className="aviso-erro" role="alert">{erro}</p>}
-        <button className="botao" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar senha'}</button>
-      </form>
+      <FormularioSenha
+        aoSalvar={() => {
+          window.history.replaceState(null, '', import.meta.env.BASE_URL)
+          fimRecuperacao()
+        }}
+      />
     </TelaAcesso>
   )
 }

@@ -51,6 +51,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ouro); outl
 .link-discreto { text-align: center; color: var(--azul); font-size: 0.9rem; }
 .aviso-erro { color: var(--erro); background: #fbeaea; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; }
 .texto-suave { color: var(--suave); }
+.aviso-ok { color: #2f5d2f; background: #e6f2e3; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; }
+.pagina-estreita { max-width: 440px; }
+.pagina-estreita .cartao { margin-top: 16px; }
 
 /* App com login */
 .app { min-height: 100dvh; display: flex; flex-direction: column; }
