@@ -211,7 +211,6 @@ export default function FormPeca() {
                 <div className="grade-3">
                   <label>Gramas<input inputMode="decimal" value={c.gramas} onChange={(e) => mudaCusto(c.chave, 'gramas', e.target.value)} placeholder="ex.: 3,4" /></label>
                   <label>Preço do grama (R$)<input inputMode="decimal" value={c.preco_grama} onChange={(e) => mudaCusto(c.chave, 'preco_grama', e.target.value)} /></label>
-                  <label>Fornecedor<input value={c.fornecedor} onChange={(e) => mudaCusto(c.chave, 'fornecedor', e.target.value)} placeholder="opcional" /></label>
                 </div>
               ) : (
                 <div className="grade-3">

@@ -128,6 +128,18 @@ textarea { font: inherit; font-size: 16px; resize: vertical; }
 .cartao-peca-texto { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
 .preco-lista { color: var(--azul); font-weight: 600; margin-top: 4px; }
 
+/* Concorrência */
+.concorrencia { margin-top: 14px; }
+.referencia { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; }
+.referencia-topo { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.selo-semelhanca { font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: var(--areia); color: var(--azul); vertical-align: middle; }
+.selo-semelhanca.igual { background: #e6f2e3; color: #2f5d2f; }
+.comparacao { font-size: 0.9rem; font-weight: 600; }
+.comparacao.mais-barato { color: #2f5d2f; }
+.comparacao.mais-caro { color: var(--ouro-escuro); }
+.aviso-velho { color: #7a5b00; }
+.form-referencia { margin-top: 12px; padding: 12px; background: var(--creme); border-radius: 10px; }
+
 /* Galeria e foto ampliada */
 .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
 .galeria-item { position: relative; }

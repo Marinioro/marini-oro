@@ -5,6 +5,7 @@ import { linksDasFotos } from '../../lib/fotos'
 import { real } from '../../lib/ouro'
 import { calcularPreco, pct, rotuloCategoria, rotuloTipo, vezes, type Peca } from '../../lib/pecas'
 import Galeria, { type FotoMostrada } from '../../components/Galeria'
+import Concorrencia from '../../components/Concorrencia'
 
 type CustoLinha = {
   id: string; categoria: string; descricao: string | null; fornecedor: string | null
@@ -88,6 +89,8 @@ export default function PaginaPeca() {
           <p className="custo-total">Custo total: <strong>{real(custoTotal)}</strong></p>
         </section>
       </div>
+
+      <Concorrencia pecaId={p.id} nossoPreco={pr.preco} />
 
       <p className="texto-suave pequeno rodape-registro">
         Cadastrada em {quando(p.criado_em)}{p.criado_por && nomes[p.criado_por] ? ` por ${nomes[p.criado_por]}` : ''}

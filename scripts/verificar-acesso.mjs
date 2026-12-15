@@ -147,7 +147,11 @@ try {
   const cot3 = await m.from('cotacoes_ouro').insert({ dia: '2000-01-02', grama_18k: 5, fonte: 'verificação', manual: true })
   ok(!!cot3.error, 'recusa ouro com valor absurdo')
 
-  for (const t of ['pecas', 'pecas_custos', 'pecas_fotos', 'pecas_resumo', 'cotacoes_ouro']) {
+  const rf = await m.from('pecas_referencias').insert({ peca_id: pecaTeste, loja: 'Vivara', preco: 12900, pedra: 'brilhante', pontos: '40 pontos', link: 'https://www.vivara.com.br/x' })
+  ok(!rf.error, 'membro cadastra referência da concorrência')
+  const rf2 = await m.from('pecas_referencias').insert({ peca_id: pecaTeste, loja: 'X', preco: 10, link: 'javascript:alert(1)' })
+  ok(!!rf2.error, 'recusa link que não é de site (segurança)')
+  for (const t of ['pecas', 'pecas_custos', 'pecas_fotos', 'pecas_resumo', 'cotacoes_ouro', 'pecas_referencias']) {
     const r1 = await anon.from(t).select('*')
     const r2 = await e.from(t).select('*')
     ok((r1.error || (r1.data ?? []).length === 0) && (r2.error || (r2.data ?? []).length === 0), `sem login e sem perfil: não vê ${t}`)
