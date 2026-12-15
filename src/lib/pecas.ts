@@ -33,6 +33,7 @@ export type Peca = {
   markup: number
   preco_venda: number | null
   ativa: boolean
+  estoque_minimo: number
   criado_em: string
   criado_por: string | null
   atualizado_em: string

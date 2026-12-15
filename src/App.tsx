@@ -12,6 +12,7 @@ import PaginaCliente from './pages/clientes/PaginaCliente'
 import ListaPecas from './pages/pecas/ListaPecas'
 import FormPeca from './pages/pecas/FormPeca'
 import PaginaPeca from './pages/pecas/PaginaPeca'
+import Estoque from './pages/estoque/Estoque'
 import Layout from './components/Layout'
 import Carregando from './components/Carregando'
 
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/pecas/nova" element={<FormPeca key="nova" />} />
         <Route path="/pecas/:id" element={<PaginaPeca />} />
         <Route path="/pecas/:id/editar" element={<FormPeca />} />
+        <Route path="/estoque" element={<Estoque />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

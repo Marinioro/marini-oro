@@ -6,6 +6,7 @@ import { real } from '../../lib/ouro'
 import { calcularPreco, pct, rotuloCategoria, rotuloTipo, vezes, type Peca } from '../../lib/pecas'
 import Galeria, { type FotoMostrada } from '../../components/Galeria'
 import Concorrencia from '../../components/Concorrencia'
+import EstoquePeca from '../../components/EstoquePeca'
 
 type CustoLinha = {
   id: string; categoria: string; descricao: string | null; fornecedor: string | null
@@ -90,6 +91,7 @@ export default function PaginaPeca() {
         </section>
       </div>
 
+      <EstoquePeca pecaId={p.id} custoPeca={custoTotal} minimoInicial={p.estoque_minimo ?? 0} />
       <Concorrencia pecaId={p.id} nossoPreco={pr.preco} />
 
       <p className="texto-suave pequeno rodape-registro">

@@ -140,6 +140,17 @@ textarea { font: inherit; font-size: 16px; resize: vertical; }
 .aviso-velho { color: #7a5b00; }
 .form-referencia { margin-top: 12px; padding: 12px; background: var(--creme); border-radius: 10px; }
 
+/* Estoque */
+.estoque { margin-top: 14px; }
+.estoque-total { color: var(--azul); }
+.item-estoque { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; }
+.selo-dono { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: var(--areia); color: var(--azul); white-space: nowrap; }
+.selo-dono.consignado { background: #f3e8d4; color: var(--ouro-escuro); }
+.minimo { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--areia); }
+.numero-grande { display: block; font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--azul); }
+.aviso-estoque { border: 1px solid var(--ouro); background: #fffaf0; }
+.aviso-estoque h2 { font-size: 1.3rem; color: var(--ouro-escuro); }
+
 /* Galeria e foto ampliada */
 .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
 .galeria-item { position: relative; }
