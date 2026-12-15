@@ -6,7 +6,7 @@ import { DEDOS, MESES, METAIS, type Aro, type Cliente, type DataEspecial, type D
 type Campos = Omit<Cliente, 'id' | 'criado_em' | 'criado_por' | 'atualizado_em' | 'atualizado_por'>
 
 const vazio: Campos = {
-  nome: '', whatsapp: '', instagram: '', email: '', cidade: '', como_chegou: '', indicada_por: null,
+  nome: '', whatsapp: '', instagram: '', email: '', cidade: '', como_chegou: '', indicada_por_nome: '',
   conjuge_nome: '', metais: [], aros: [], pedras_favoritas: '', anotacoes: '',
 }
 
@@ -28,13 +28,11 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
   const [c, setC] = useState<Campos>(vazio)
   const [datas, setDatas] = useState<DataEspecial[]>([])
   const [idsOriginais, setIdsOriginais] = useState<string[]>([])
-  const [outras, setOutras] = useState<{ id: string; nome: string }[]>([])
   const [carregando, setCarregando] = useState(editando)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
 
   useEffect(() => {
-    supabase.from('clientes').select('id, nome').order('nome').then(({ data }) => setOutras((data ?? []).filter((x) => x.id !== id)))
     if (!editando) return
     Promise.all([
       supabase.from('clientes').select('*').eq('id', id!).single(),
@@ -42,7 +40,7 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
     ]).then(([cli, ds]) => {
       if (cli.data) {
         const { id: _i, criado_em: _a, criado_por: _b, atualizado_em: _c, atualizado_por: _d, ...resto } = cli.data as Cliente
-        setC({ ...vazio, ...Object.fromEntries(Object.entries(resto).map(([k, v]) => [k, v ?? (k === 'metais' ? [] : k === 'indicada_por' ? null : '')])) } as Campos)
+        setC({ ...vazio, ...Object.fromEntries(Object.entries(resto).map(([k, v]) => [k, v ?? (k === 'metais' || k === 'aros' ? [] : '')])) } as Campos)
       }
       setDatas((ds.data ?? []) as DataEspecial[])
       setIdsOriginais((ds.data ?? []).map((d) => d.id as string))
@@ -148,8 +146,6 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
         <div className="opcoes">
           <button type="button" className="chip" onClick={novoAro}>+ Adicionar aro</button>
         </div>
-        <label>Pedras favoritas<input placeholder="ex.: esmeralda, brilhante" value={c.pedras_favoritas ?? ''} onChange={muda('pedras_favoritas')} /></label>
-        <label>Anotações<textarea rows={3} placeholder="ex.: não usa brinco grande, prefere peças delicadas" value={c.anotacoes ?? ''} onChange={muda('anotacoes')} /></label>
       </fieldset>
 
       <fieldset className="cartao">
@@ -183,12 +179,7 @@ export default function FormCliente({ aoSalvar, aoCancelar }: { aoSalvar?: (id: 
       <fieldset className="cartao">
         <legend>Como chegou</legend>
         <label>Como conheceu a Marini<input placeholder="ex.: Instagram, indicação, amiga da Juliana" value={c.como_chegou ?? ''} onChange={muda('como_chegou')} /></label>
-        <label>Indicada por (cliente)
-          <select value={c.indicada_por ?? ''} onChange={(e) => setC({ ...c, indicada_por: e.target.value || null })}>
-            <option value="">—</option>
-            {outras.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
-          </select>
-        </label>
+        <label>Indicada por<input placeholder="ex.: Bebella, prima da Juliana" value={c.indicada_por_nome ?? ''} onChange={muda('indicada_por_nome')} /></label>
       </fieldset>
 
       {erro && <p className="aviso-erro" role="alert">{erro}</p>}

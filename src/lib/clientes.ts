@@ -39,7 +39,7 @@ export type Cliente = {
   email: string | null
   cidade: string | null
   como_chegou: string | null
-  indicada_por: string | null
+  indicada_por_nome: string | null
   conjuge_nome: string | null
   metais: string[]
   aros: Aro[]

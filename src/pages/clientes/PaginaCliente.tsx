@@ -8,7 +8,6 @@ export default function PaginaCliente() {
   const [c, setC] = useState<Cliente | null>(null)
   const [datas, setDatas] = useState<DataEspecial[]>([])
   const [nomes, setNomes] = useState<Record<string, string>>({})
-  const [indicou, setIndicou] = useState<{ id: string; nome: string } | null>(null)
   const [estado, setEstado] = useState<'carregando' | 'ok' | 'nao-achou'>('carregando')
 
   useEffect(() => {
@@ -16,15 +15,11 @@ export default function PaginaCliente() {
       supabase.from('clientes').select('*').eq('id', id!).maybeSingle(),
       supabase.from('datas_especiais').select('id, tipo, descricao, dia, mes, ano').eq('cliente_id', id!).order('mes').order('dia'),
       supabase.from('perfis').select('id, nome'),
-    ]).then(async ([cli, ds, ps]) => {
+    ]).then(([cli, ds, ps]) => {
       if (!cli.data) return setEstado('nao-achou')
       setC(cli.data as Cliente)
       setDatas((ds.data ?? []) as DataEspecial[])
       setNomes(Object.fromEntries((ps.data ?? []).map((p) => [p.id, p.nome])))
-      if (cli.data.indicada_por) {
-        const { data } = await supabase.from('clientes').select('id, nome').eq('id', cli.data.indicada_por).maybeSingle()
-        setIndicou(data)
-      }
       setEstado('ok')
     })
   }, [id])
@@ -65,9 +60,7 @@ export default function PaginaCliente() {
             <dt>Ouro</dt><dd>{c.metais.length ? c.metais.join(', ') : '—'}</dd>
             <dt>Aros</dt>
             <dd>{c.aros?.length ? c.aros.map((a, i) => <span key={i} className="bloco">{textoAro(a)}</span>) : '—'}</dd>
-            <dt>Pedras</dt><dd>{c.pedras_favoritas || '—'}</dd>
           </dl>
-          {c.anotacoes && <p className="anotacoes">{c.anotacoes}</p>}
         </section>
 
         <section className="cartao">
@@ -87,7 +80,7 @@ export default function PaginaCliente() {
         <section className="cartao">
           <h2>Como chegou</h2>
           <p>{c.como_chegou || '—'}</p>
-          {indicou && <p className="texto-suave">Indicada por <Link to={`/clientes/${indicou.id}`}>{indicou.nome}</Link></p>}
+          {c.indicada_por_nome && <p className="texto-suave">Indicada por {c.indicada_por_nome}</p>}
         </section>
       </div>
 
