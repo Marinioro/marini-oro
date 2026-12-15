@@ -4,6 +4,7 @@ import { ambiente } from '../lib/supabase'
 
 const itens = [
   { para: '/', rotulo: 'Início', icone: '◇' },
+  { para: '/clientes', rotulo: 'Clientes', icone: '♡' },
   { para: '/historico', rotulo: 'Histórico', icone: '☰' },
   { para: '/trocar-senha', rotulo: 'Trocar senha', icone: '⚿' },
 ]
@@ -27,7 +28,7 @@ export default function Layout() {
       </header>
       <nav className="menu" aria-label="Menu principal">
         {itens.map((i) => (
-          <NavLink key={i.para} to={i.para} end className="menu-item">
+          <NavLink key={i.para} to={i.para} end={i.para === '/'} className="menu-item">
             <span aria-hidden="true">{i.icone}</span>
             {i.rotulo}
           </NavLink>

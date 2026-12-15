@@ -37,9 +37,11 @@ async function criarUsuaria(email, nome) {
 const membro = await criarUsuaria(`verif.membro.${Date.now()}@marinioro.test`, 'Verificação (membro)')
 const estranha = await criarUsuaria(`verif.estranha.${Date.now()}@marinioro.test`, null)
 
+let clienteTeste
+let anon, e
 try {
   // 1. Sem login
-  const anon = novoCliente()
+  anon = novoCliente()
   const a1 = await anon.from('perfis').select('*')
   ok(a1.error || (a1.data ?? []).length === 0, 'sem login: não vê perfis')
   const a2 = await anon.from('historico').select('*')
@@ -64,13 +66,49 @@ try {
   ok(!!m5.error, 'membro NÃO consegue inventar linhas no histórico')
 
   // 3. Pessoa logada mas sem perfil (não é sócia)
-  const e = novoCliente()
+  e = novoCliente()
   await e.auth.signInWithPassword({ email: estranha.email, password: estranha.senha })
   const e1 = await e.from('perfis').select('*')
   ok(!e1.error && e1.data.length === 0, 'logada sem perfil: não vê nada')
   const e2 = await e.from('historico').select('*')
   ok(!e2.error && e2.data.length === 0, 'logada sem perfil: não vê o histórico')
+
+  // 4. Clientes (parte 2)
+  const amanha = new Date(Date.now() + 36 * 3600 * 1000)
+  const c1 = await m.from('clientes').insert({ nome: 'Cliente de Teste (verificação)', metais: ['amarelo'] }).select('id').single()
+  ok(!c1.error && !!c1.data, 'membro cadastra cliente')
+  clienteTeste = c1.data?.id
+  const d1 = await m.from('datas_especiais').insert({ cliente_id: clienteTeste, tipo: 'aniversario', dia: amanha.getUTCDate(), mes: amanha.getUTCMonth() + 1 }).select('id').single()
+  ok(!d1.error, 'membro cadastra data especial')
+  const p1 = await m.rpc('proximas_datas', { dias: 3 })
+  ok(!p1.error && (p1.data ?? []).some((x) => x.cliente_id === clienteTeste), 'aviso de próximas datas mostra a cliente')
+  const u1 = await m.from('clientes').update({ aro: '14' }).eq('id', clienteTeste).select('atualizado_por').single()
+  ok(!u1.error && u1.data?.atualizado_por === membro.id, 'cliente guarda QUEM alterou')
+  const h1 = await m.from('historico').select('quem, acao').eq('tabela', 'clientes').eq('registro_id', clienteTeste)
+  ok((h1.data ?? []).some((x) => x.acao === 'UPDATE' && x.quem === membro.id), 'histórico registra alteração de cliente')
+  const x1 = await m.from('clientes').delete().eq('id', clienteTeste).select()
+  ok(!!x1.error || (x1.data ?? []).length === 0, 'cliente NÃO pode ser apagada pelo programa')
+  const s1 = await m.from('clientes').insert({ nome: '   ' })
+  ok(!!s1.error, 'não salva cliente sem nome')
+
+  const ac1 = await anon.from('clientes').select('*')
+  ok(ac1.error || (ac1.data ?? []).length === 0, 'sem login: não vê clientes')
+  const ac2 = await anon.from('datas_especiais').select('*')
+  ok(ac2.error || (ac2.data ?? []).length === 0, 'sem login: não vê datas especiais')
+  const ac3 = await anon.rpc('proximas_datas', { dias: 365 })
+  ok(!!ac3.error || (ac3.data ?? []).length === 0, 'sem login: não vê próximas datas')
+  const ac4 = await anon.from('clientes').insert({ nome: 'intrusa' })
+  ok(!!ac4.error, 'sem login: não cadastra cliente')
+
+  const e3 = await e.from('clientes').select('*')
+  ok(!e3.error && e3.data.length === 0, 'logada sem perfil: não vê clientes')
+  const e4 = await e.from('clientes').insert({ nome: 'intrusa' })
+  ok(!!e4.error, 'logada sem perfil: não cadastra cliente')
+  const e5 = await e.rpc('proximas_datas', { dias: 365 })
+  ok(!e5.error && (e5.data ?? []).length === 0, 'logada sem perfil: não vê próximas datas')
 } finally {
+  // Limpa os dados temporários criados só para esta verificação.
+  if (clienteTeste) await admin.from('clientes').delete().eq('id', clienteTeste)
   // Limpa as usuárias temporárias criadas só para esta verificação.
   await admin.auth.admin.deleteUser(membro.id)
   await admin.auth.admin.deleteUser(estranha.id)

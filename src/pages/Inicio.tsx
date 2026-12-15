@@ -1,7 +1,9 @@
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
+import ProximasDatas from '../components/ProximasDatas'
 
-const proximas = [
-  { titulo: 'Clientes', texto: 'Cadastro, preferências e datas especiais com aviso.' },
+const partes = [
+  { titulo: 'Clientes', texto: 'Cadastro, preferências e datas especiais com aviso.', para: '/clientes' },
   { titulo: 'Peças e custos', texto: 'Ouro, pedras, mão de obra e preço sugerido.' },
   { titulo: 'Estoque', texto: 'Onde está cada peça.' },
   { titulo: 'Vendas e encomendas', texto: 'Do pedido à entrega, sempre ligada à cliente.' },
@@ -16,15 +18,25 @@ export default function Inicio() {
   return (
     <div>
       <h1 className="titulo-pagina">{primeiroNome ? `Olá, ${primeiroNome}` : 'Olá'}</h1>
-      <p className="texto-suave">Bem-vinda ao programa da Marini Oro. As próximas partes aparecerão aqui.</p>
+      <p className="texto-suave">Bem-vinda ao programa da Marini Oro.</p>
+      <div style={{ marginTop: 16 }}>
+        <ProximasDatas />
+      </div>
       <div className="grade-cartoes">
-        {proximas.map((p) => (
-          <div key={p.titulo} className="cartao cartao-em-breve">
-            <h2>{p.titulo}</h2>
-            <p>{p.texto}</p>
-            <span className="selo">em breve</span>
-          </div>
-        ))}
+        {partes.map((p) =>
+          p.para ? (
+            <Link key={p.titulo} to={p.para} className="cartao cartao-link">
+              <h2>{p.titulo}</h2>
+              <p>{p.texto}</p>
+            </Link>
+          ) : (
+            <div key={p.titulo} className="cartao cartao-em-breve">
+              <h2>{p.titulo}</h2>
+              <p>{p.texto}</p>
+              <span className="selo">em breve</span>
+            </div>
+          ),
+        )}
       </div>
     </div>
   )

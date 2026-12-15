@@ -53,6 +53,51 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--ouro); outl
 .texto-suave { color: var(--suave); }
 .aviso-ok { color: #2f5d2f; background: #e6f2e3; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; }
 .pagina-estreita { max-width: 440px; }
+.pequeno { font-size: 0.85rem; }
+.bloco { display: block; }
+
+/* Clientes */
+.cabecalho-pagina { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.botao-pequeno { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 16px; text-decoration: none; font-size: 0.95rem; }
+.botao-claro { background: var(--branco); color: var(--azul); border: 1px solid var(--areia); }
+.botao-claro:hover { background: var(--areia); }
+.cartao h2 { margin: 0 0 6px; }
+.cartao-link { text-decoration: none; color: inherit; border: 1px solid transparent; }
+.cartao-link:hover { border-color: var(--ouro); }
+.proximas h2 { font-size: 1.35rem; color: var(--azul); }
+.lista-datas, .lista-clientes, .lista-simples { list-style: none; margin: 8px 0 0; padding: 0; }
+.linha-data, .linha-cliente { display: flex; gap: 12px; align-items: center; padding: 12px 4px; border-top: 1px solid var(--areia); color: inherit; text-decoration: none; min-height: 52px; }
+.lista-datas li:first-child .linha-data, .lista-clientes li:first-child .linha-cliente { border-top: 0; }
+.selo-dias { flex: none; min-width: 74px; text-align: center; font-size: 0.78rem; padding: 4px 8px; border-radius: 99px; background: var(--areia); color: var(--azul); }
+.selo-dias.urgente { background: var(--ouro); color: #fff; }
+.campo-busca { width: 100%; margin-bottom: 8px; }
+.avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--azul); color: #fff; font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; }
+.lista-simples li { padding: 8px 0; border-top: 1px solid var(--areia); }
+.lista-simples li:first-child { border-top: 0; }
+
+.form-cliente { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.form-cliente fieldset { border: 0; display: flex; flex-direction: column; gap: 14px; margin: 0; }
+.form-cliente legend { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: var(--azul); padding: 0; float: left; width: 100%; margin-bottom: 4px; }
+.grade-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.rotulo { font-size: 0.9rem; color: var(--suave); }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: 0.9rem; padding: 9px 14px; border-radius: 99px; border: 1px solid var(--areia); background: #fff; color: var(--azul); cursor: pointer; min-height: 40px; }
+.chip.ativo { background: var(--azul); color: #fff; border-color: var(--azul); }
+.linha-data-form { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; background: var(--creme); }
+.data-tripla { display: grid; grid-template-columns: 70px 1fr 110px auto; gap: 8px; align-items: center; }
+@media (max-width: 480px) { .data-tripla { grid-template-columns: 64px 1fr; } }
+.acoes-form { display: flex; gap: 12px; align-items: center; position: sticky; bottom: 0; background: var(--creme); padding: 12px 0; }
+.acoes-form .botao { flex: 1; max-width: 320px; }
+textarea { font: inherit; font-size: 16px; resize: vertical; }
+
+.link-voltar { color: var(--azul); text-decoration: none; font-size: 0.9rem; }
+.acoes-contato { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 4px; }
+.dados { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 8px 0 0; font-size: 0.95rem; }
+.dados dt { color: var(--suave); }
+.dados dd { margin: 0; word-break: break-word; }
+.anotacoes { white-space: pre-wrap; background: var(--creme); padding: 10px 12px; border-radius: 8px; margin: 10px 0 0; }
+.em-breve-bloco { margin-top: 14px; border: 1px dashed var(--ouro); box-shadow: none; }
+.rodape-registro { margin-top: 16px; }
 .pagina-estreita .cartao { margin-top: 16px; }
 
 /* App com login */
