@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import ComprasCliente from '../../components/ComprasCliente'
 import { linkInstagram, linkWhatsapp, nomeDaData, textoAro, textoDia, type Cliente, type DataEspecial } from '../../lib/clientes'
 
 export default function PaginaCliente() {
@@ -84,9 +85,11 @@ export default function PaginaCliente() {
         </section>
       </div>
 
+      <ComprasCliente clienteId={c.id} />
+
       <section className="cartao em-breve-bloco">
-        <h2>Compras, encomendas, consertos e parcelas</h2>
-        <p className="texto-suave">Vão aparecer aqui, com as fotos das peças, quando essas partes do programa estiverem prontas.</p>
+        <h2>Consertos e parcelas</h2>
+        <p className="texto-suave">Vão aparecer aqui quando essas partes do programa estiverem prontas.</p>
       </section>
 
       <p className="texto-suave pequeno rodape-registro">

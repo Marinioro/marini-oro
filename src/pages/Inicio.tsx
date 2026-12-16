@@ -3,12 +3,14 @@ import { useAuth } from '../auth/AuthProvider'
 import ProximasDatas from '../components/ProximasDatas'
 import OuroDoDia from '../components/OuroDoDia'
 import AvisoEstoque from '../components/AvisoEstoque'
+import AvisoEncomendas from '../components/AvisoEncomendas'
 
 const partes = [
+  { titulo: 'Vendas', texto: 'Registrar venda e ver quanto vendeu e lucrou.', para: '/vendas' },
+  { titulo: 'Encomendas', texto: 'Do pedido à entrega, com atrasos em destaque.', para: '/encomendas' },
   { titulo: 'Clientes', texto: 'Cadastro, preferências e datas especiais com aviso.', para: '/clientes' },
   { titulo: 'Peças e custos', texto: 'Ouro, pedras, mão de obra e preço sugerido.', para: '/pecas' },
   { titulo: 'Estoque', texto: 'Onde está cada peça.', para: '/estoque' },
-  { titulo: 'Vendas e encomendas', texto: 'Do pedido à entrega, sempre ligada à cliente.' },
   { titulo: 'Parcelas', texto: 'Quem paga, quando, e comprovantes.' },
   { titulo: 'Consertos', texto: 'Fotos de antes e depois, etapas e valores.' },
 ]
@@ -21,7 +23,9 @@ export default function Inicio() {
     <div>
       <h1 className="titulo-pagina">{primeiroNome ? `Olá, ${primeiroNome}` : 'Olá'}</h1>
       <p className="texto-suave">Bem-vinda ao programa da Marini Oro.</p>
+      <Link to="/vendas/nova" className="botao botao-destaque">+ Registrar venda</Link>
       <div className="inicio-quadros">
+        <AvisoEncomendas />
         <OuroDoDia />
         <AvisoEstoque />
         <ProximasDatas />

@@ -151,6 +151,40 @@ textarea { font: inherit; font-size: 16px; resize: vertical; }
 .aviso-estoque { border: 1px solid var(--ouro); background: #fffaf0; }
 .aviso-estoque h2 { font-size: 1.3rem; color: var(--ouro-escuro); }
 
+/* Vendas */
+.botao-destaque { display: block; text-align: center; text-decoration: none; margin-top: 14px; font-size: 1.05rem; background: var(--ouro-escuro); }
+.botao-destaque:hover { background: var(--ouro); }
+.bloco-form { display: flex; flex-direction: column; gap: 12px; }
+.legenda { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: var(--azul); margin: 0; font-weight: 500; }
+.cliente-escolhida { display: flex; align-items: center; gap: 12px; }
+.cliente-nova { border-left: 3px solid var(--ouro); padding-left: 10px; }
+.lista-escolha { list-style: none; margin: 4px 0; padding: 0; border: 1px solid var(--areia); border-radius: 10px; overflow: hidden; background: #fff; }
+.lista-escolha button { width: 100%; text-align: left; padding: 12px 14px; border: 0; border-top: 1px solid var(--areia); background: #fff; font: inherit; cursor: pointer; min-height: 48px; color: var(--texto); }
+.lista-escolha li:first-child button { border-top: 0; }
+.lista-escolha button:hover { background: var(--creme); }
+.caixa { flex-direction: row; align-items: center; gap: 10px; color: var(--texto); }
+.caixa input { width: 22px; height: 22px; }
+.custos-rapidos { display: flex; flex-direction: column; gap: 8px; }
+.item-venda { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; }
+.etapas { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding: 10px; background: var(--creme); border-radius: 10px; }
+.trilha { display: flex; gap: 4px; }
+.passo { flex: 1; text-align: center; font-size: 0.75rem; padding: 6px 2px; border-radius: 6px; background: #fff; color: var(--suave); border: 1px solid var(--areia); }
+.passo.feito { background: var(--areia); color: var(--azul); }
+.passo.atual { background: var(--azul); color: #fff; border-color: var(--azul); }
+.data-inline { padding: 4px 8px; font-size: 14px; }
+.resumo-vendas { margin-top: 0; }
+.data-venda { flex: none; width: 46px; font-size: 0.85rem; color: var(--suave); }
+.valor-venda { font-weight: 600; color: var(--azul); white-space: nowrap; }
+.linha-cliente.cancelada { opacity: 0.5; text-decoration: line-through; }
+.colunas-etapas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.colunas-etapas h2 { font-size: 1.3rem; color: var(--azul); }
+.linha-encomenda { display: block; padding: 10px 0; color: inherit; text-decoration: none; }
+.aviso-encomendas { display: block; }
+.aviso-encomendas.tem-atraso { border-color: var(--ouro); background: #fffaf0; }
+.linha-compra { display: flex; justify-content: space-between; gap: 12px; color: inherit; text-decoration: none; padding: 4px 0; }
+.ultima-compra { background: #fffaf0; margin: 0 -8px; padding-left: 8px !important; padding-right: 8px !important; border-radius: 8px; }
+.ultima-compra .selo { position: static; display: inline-block; margin-bottom: 4px; }
+
 /* Galeria e foto ampliada */
 .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
 .galeria-item { position: relative; }

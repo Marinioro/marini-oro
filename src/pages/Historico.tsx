@@ -12,7 +12,7 @@ type Linha = {
 const acoes: Record<string, string> = { INSERT: 'criou', UPDATE: 'alterou', DELETE: 'apagou' }
 const tabelas: Record<string, string> = {
   perfis: 'perfil', clientes: 'cliente', datas_especiais: 'data especial',
-  pecas: 'peça', pecas_custos: 'custo de peça', pecas_fotos: 'foto de peça', cotacoes_ouro: 'ouro do dia', pecas_referencias: 'referência da concorrência', estoque_itens: 'estoque',
+  pecas: 'peça', pecas_custos: 'custo de peça', pecas_fotos: 'foto de peça', cotacoes_ouro: 'ouro do dia', pecas_referencias: 'referência da concorrência', estoque_itens: 'estoque', vendas: 'venda', venda_itens: 'peça de venda',
 }
 
 export default function Historico() {

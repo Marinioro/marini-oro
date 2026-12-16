@@ -13,6 +13,10 @@ import ListaPecas from './pages/pecas/ListaPecas'
 import FormPeca from './pages/pecas/FormPeca'
 import PaginaPeca from './pages/pecas/PaginaPeca'
 import Estoque from './pages/estoque/Estoque'
+import ListaVendas from './pages/vendas/ListaVendas'
+import NovaVenda from './pages/vendas/NovaVenda'
+import PaginaVenda from './pages/vendas/PaginaVenda'
+import Encomendas from './pages/vendas/Encomendas'
 import Layout from './components/Layout'
 import Carregando from './components/Carregando'
 
@@ -48,6 +52,10 @@ export default function App() {
         <Route path="/pecas/:id" element={<PaginaPeca />} />
         <Route path="/pecas/:id/editar" element={<FormPeca />} />
         <Route path="/estoque" element={<Estoque />} />
+        <Route path="/vendas" element={<ListaVendas />} />
+        <Route path="/vendas/nova" element={<NovaVenda />} />
+        <Route path="/vendas/:id" element={<PaginaVenda />} />
+        <Route path="/encomendas" element={<Encomendas />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

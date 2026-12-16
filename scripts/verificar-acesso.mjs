@@ -37,7 +37,7 @@ async function criarUsuaria(email, nome) {
 const membro = await criarUsuaria(`verif.membro.${Date.now()}@marinioro.test`, 'Verificação (membro)')
 const estranha = await criarUsuaria(`verif.estranha.${Date.now()}@marinioro.test`, null)
 
-let clienteTeste, pecaTeste, fotoTeste, cotacaoTeste
+let clienteTeste, pecaTeste, fotoTeste, cotacaoTeste, vendaTeste
 let anon, e
 try {
   // 1. Sem login
@@ -165,7 +165,36 @@ try {
   ok(!!es4.error, 'não tira do estoque sem data e motivo')
   const es5 = await m.from('estoque_itens').delete().eq('id', es1.data?.id).select()
   ok(!!es5.error || (es5.data ?? []).length === 0, 'item de estoque NÃO pode ser apagado')
-  for (const t of ['pecas', 'pecas_custos', 'pecas_fotos', 'pecas_resumo', 'cotacoes_ouro', 'pecas_referencias', 'estoque_itens', 'estoque_resumo']) {
+  // Vendas (parte 5)
+  const semCli = await m.from('vendas').insert({ vendedora: 'alessandra', recebedora: 'alessandra', forma_pagamento: 'pix_vista', total: 100 })
+  ok(!!semCli.error, 'venda SEM cliente NÃO salva (direto no banco)')
+  const semCli2 = await m.rpc('registrar_venda', { venda: { vendedora: 'alessandra', recebedora: 'alessandra', forma_pagamento: 'pix_vista', total: 100 }, itens: [{ origem: 'nova', descricao: 'x', preco_unitario: 100 }] })
+  ok(!!semCli2.error, 'venda SEM cliente NÃO salva (pela tela)')
+  const vd = await m.rpc('registrar_venda', {
+    venda: { cliente_id: clienteTeste, vendedora: 'alessandra', recebedora: 'juliana', forma_pagamento: 'pix_parcelado', parcelas: 3, desconto_tipo: 'valor', desconto: 500, total: 9500 },
+    itens: [
+      { origem: 'estoque', peca_id: pecaTeste, estoque_item_id: es1.data?.id, descricao: 'Peça de teste', preco_unitario: 6500, custo_unitario: 3250 },
+      { origem: 'nova', descricao: 'Encomenda teste', quantidade: 1, preco_unitario: 3500, custo_unitario: 1500, sob_encomenda: true, data_prevista: '2000-01-01' },
+    ],
+  })
+  ok(!vd.error && !!vd.data, 'venda com cliente salva')
+  vendaTeste = vd.data
+  const vr = await m.from('vendas_resumo').select('total, custo, lucro, tem_encomenda_aberta').eq('id', vendaTeste).single()
+  ok(Number(vr.data?.total) === 9500 && Number(vr.data?.custo) === 4750 && Number(vr.data?.lucro) === 4750 && vr.data?.tem_encomenda_aberta === true, 'venda: total 9.500, custo 4.750 (congelado), lucro 4.750, encomenda aberta')
+  const er2 = await m.from('estoque_resumo').select('quantidade').eq('peca_id', pecaTeste).single()
+  ok(er2.data?.quantidade === 1, 'venda deu baixa de 1 unidade no estoque (2 → 1)')
+  await m.from('pecas_custos').update({ valor_unitario: 9999 }).eq('peca_id', pecaTeste).eq('categoria', 'mao_de_obra')
+  const vr2 = await m.from('vendas_resumo').select('custo').eq('id', vendaTeste).single()
+  ok(Number(vr2.data?.custo) === 4750, 'mudar o custo da peça depois NÃO muda o lucro da venda antiga')
+  const xv = await m.from('vendas').delete().eq('id', vendaTeste).select()
+  ok(!!xv.error || (xv.data ?? []).length === 0, 'venda NÃO pode ser apagada')
+  const cv = await m.rpc('cancelar_venda', { venda_id: vendaTeste, motivo: 'teste' })
+  const er3 = await m.from('estoque_resumo').select('quantidade').eq('peca_id', pecaTeste).single()
+  ok(!cv.error && er3.data?.quantidade === 2, 'cancelar a venda devolve a peça ao estoque (1 → 2)')
+  const vA = await anon.rpc('registrar_venda', { venda: { cliente_id: clienteTeste }, itens: [] })
+  const vE = await e.rpc('registrar_venda', { venda: { cliente_id: clienteTeste, vendedora: 'alessandra', recebedora: 'alessandra', forma_pagamento: 'pix_vista', total: 1 }, itens: [{ origem: 'nova', descricao: 'x', preco_unitario: 1 }] })
+  ok(!!vA.error && !!vE.error, 'sem login e sem perfil: não registra venda')
+  for (const t of ['pecas', 'pecas_custos', 'pecas_fotos', 'pecas_resumo', 'cotacoes_ouro', 'pecas_referencias', 'estoque_itens', 'estoque_resumo', 'vendas', 'venda_itens', 'vendas_resumo']) {
     const r1 = await anon.from(t).select('*')
     const r2 = await e.from(t).select('*')
     ok((r1.error || (r1.data ?? []).length === 0) && (r2.error || (r2.data ?? []).length === 0), `sem login e sem perfil: não vê ${t}`)
@@ -179,6 +208,7 @@ try {
   ok(!!pcE.error, 'logada sem perfil: não cadastra peça')
 } finally {
   // Limpa os dados temporários criados só para esta verificação.
+  if (vendaTeste) await admin.from('vendas').delete().eq('id', vendaTeste)
   if (clienteTeste) await admin.from('clientes').delete().eq('id', clienteTeste)
   if (fotoTeste) await admin.storage.from('fotos').remove([fotoTeste])
   if (pecaTeste) await admin.from('pecas').delete().eq('id', pecaTeste)
